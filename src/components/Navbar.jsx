@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { NavLink, Link } from 'react-router-dom';
 import { Menu, X, Download } from 'lucide-react';
 import { navLinks, profile } from '../data/site';
+import StudioGate from './StudioGate';
 
 const linkClass = ({ isActive }) =>
   `text-sm font-medium transition-colors duration-200 ${
@@ -48,6 +49,7 @@ export default function Navbar() {
               Pritam Bose&apos;s CV
             </span>
           </span>
+          <StudioGate />
         </div>
 
         <button

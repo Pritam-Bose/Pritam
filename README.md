@@ -21,9 +21,20 @@ python -m uvicorn api.chat:app --port 8000
 
 The widget calls `/api/chat`. Locally Vite forwards it to port 8000
 (`vite.config.js`); on Vercel the same path is served by the Python
-function in `api/index.py`. Set `GROQ_API_KEY` in the Vercel project
+function in `api/chat.py`. Set `GROQ_API_KEY` in the Vercel project
 settings — locally it lives in the root `.env` (gitignored). The frontend
 never sees the key.
+
+## Hidden studio mode
+
+A second, password-protected portfolio lives at `/studio` (light red theme,
+Python playground, Build guides). The invisible button beside the CV icon in
+the navbar opens a 4-box passcode entry. The passcode is checked by
+`api/studio_auth.py` against `STUDIO_PASSCODE` in `.env` / Vercel env vars
+(default locally: `9804`). Port it to Vercel and redeploy with the variable
+set, or the gate will reject every code. Note: the gate keeps casual visitors
+out, but the studio pages are still part of the JS bundle — this is not
+server-enforced security.
 
 ## Where everything lives
 
@@ -52,9 +63,12 @@ src/
       ScrollToTop.jsx      Starts each new page at the top
       Icons.jsx            GitHub / LinkedIn logos (not in lucide-react)
       ChatWidget.jsx       Floating chatbot on the home page (calls /api/chat)
-  assets/                  profile.png and the certificate images
+    StudioGate.jsx         Invisible passcode button in the navbar
+  studio/                  Hidden /studio mode: its own pages, theme and content
+  assets/                  profile.png, certificate images, ASTHA preview
 api/
   chat.py                  FastAPI function served at /api/chat, proxies to Groq
+  studio_auth.py           Checks the studio passcode server-side
 requirements.txt           Python deps for the Vercel function
 ```
 

@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from api.studio_auth import router as studio_router
+
 load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -25,6 +27,8 @@ SYSTEM_PROMPT = (
 
 # Vercel detects the exported ASGI `app` in api/chat.py as a Python function
 app = FastAPI(title="Portfolio Chatbot")
+# One server locally serves both functions; on Vercel each file is its own function.
+app.include_router(studio_router)
 
 
 class Message(BaseModel):

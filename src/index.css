@@ -13,6 +13,12 @@
   --color-text-muted: #94a3b8;
   --color-border: #e2e8f0;
   --color-border-light: #f1f5f9;
+  --color-studio-bg: #fff6f3;
+  --color-studio-accent: #dc2626;
+  --color-studio-accent-dark: #991b1b;
+  --color-studio-line: #f3d3cd;
+  --color-studio-text: #33201d;
+  --color-studio-muted: #8a6a64;
   --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -95,6 +101,32 @@ textarea {
 
 .animate-spin-slow-reverse {
   animation: spin-slow 40s linear infinite reverse;
+}
+
+/* =============================================
+   HIDDEN STUDIO MODE — light red theme under /studio.
+   Nothing here is used by the blue portfolio.
+   ============================================= */
+.studio-mode {
+  /* The anti-copy rule protects the public site; studio content is meant to be copied. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@keyframes diamond-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(45deg);
+  }
+  50% {
+    transform: translate3d(18px, -26px, 0) rotate(45deg) scale(1.05);
+  }
+}
+
+.studio-diamond {
+  animation-name: diamond-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 /* =============================================
