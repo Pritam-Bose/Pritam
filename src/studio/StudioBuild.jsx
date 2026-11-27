@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Copy, X } from 'lucide-react';
-import { buildTopics } from './content';
 
 function CodeBlock({ title, code }) {
   const [copied, setCopied] = useState(false);
@@ -88,7 +87,7 @@ function GuideBody({ guide }) {
   );
 }
 
-export default function StudioBuild() {
+export default function StudioBuild({ topics }) {
   const [active, setActive] = useState(null);
 
   useEffect(() => {
@@ -100,7 +99,7 @@ export default function StudioBuild() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [active]);
 
-  const topic = active === null ? null : buildTopics[active];
+  const topic = active === null ? null : topics[active];
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-14">
@@ -111,7 +110,7 @@ export default function StudioBuild() {
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {buildTopics.map((item, index) => (
+        {topics.map((item, index) => (
           <button
             key={item.title}
             type="button"

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from api.studio_auth import router as studio_router
+from api.studio import router as studio_router
 
 load_dotenv()
 

@@ -29,12 +29,13 @@ never sees the key.
 
 A second, password-protected portfolio lives at `/studio` (light red theme,
 Python playground, Build guides). The invisible button beside the CV icon in
-the navbar opens a 4-box passcode entry. The passcode is checked by
-`api/studio_auth.py` against `STUDIO_PASSCODE` in `.env` / Vercel env vars
-(default locally: `9804`). Port it to Vercel and redeploy with the variable
-set, or the gate will reject every code. Note: the gate keeps casual visitors
-out, but the studio pages are still part of the JS bundle — this is not
-server-enforced security.
+the navbar opens a 4-box passcode entry. The passcode is checked only by
+`api/studio.py` against `STUDIO_PASSCODE` in `.env` / Vercel env vars. A
+correct code sets an HttpOnly `studio_session` cookie (signed, 7 days); the
+studio text itself is served only to that cookie, so nothing private is in
+the JS bundle. Wrong codes are locked out per IP after 3 tries in 10 minutes.
+Port it to Vercel and redeploy with the variable set, or the gate will reject
+every code.
 
 ## Where everything lives
 
@@ -68,7 +69,7 @@ src/
   assets/                  profile.png, certificate images, ASTHA preview
 api/
   chat.py                  FastAPI function served at /api/chat, proxies to Groq
-  studio_auth.py           Checks the studio passcode server-side
+  studio.py                Studio gate + content API (passcode, cookie, rate limit)
 requirements.txt           Python deps for the Vercel function
 ```
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Loader2, Play } from 'lucide-react';
-import { pythonPrograms } from './content';
 import { runPython } from './runPython';
 
 // Requirement: no imports, no file or system access. This is a pattern check,
@@ -9,10 +8,10 @@ import { runPython } from './runPython';
 // allowed but only reads the sample input shown under the editor.
 const BLOCKED = /(^|\n)\s*(import|from)\s+\w|\b__import__\b|\b(open|exec|eval|compile)\s*\(/;
 
-export default function StudioPython() {
+export default function StudioPython({ programs }) {
   const [active, setActive] = useState(0);
-  const [code, setCode] = useState(pythonPrograms[0].code);
-  const [stdin, setStdin] = useState(pythonPrograms[0].stdin ?? '');
+  const [code, setCode] = useState(programs[0].code);
+  const [stdin, setStdin] = useState(programs[0].stdin ?? '');
   const [result, setResult] = useState(null);
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -25,8 +24,8 @@ export default function StudioPython() {
 
   const selectProgram = (index) => {
     setActive(index);
-    setCode(pythonPrograms[index].code);
-    setStdin(pythonPrograms[index].stdin ?? '');
+    setCode(programs[index].code);
+    setStdin(programs[index].stdin ?? '');
     setResult(null);
   };
 
@@ -67,7 +66,7 @@ export default function StudioPython() {
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        {pythonPrograms.map((program, index) => (
+        {programs.map((program, index) => (
           <button
             key={program.title}
             type="button"

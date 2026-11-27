@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { studioHome } from './content';
 import asthaShot from '../assets/astha-preview.jpg';
 import studioShot from '../assets/studio-profile.jpg';
 
@@ -41,9 +40,9 @@ function useTypingEffect(phrases) {
   return displayText;
 }
 
-export default function StudioHome() {
-  const typedText = useTypingEffect(studioHome.phrases);
-  const { instagram, astha } = studioHome;
+export default function StudioHome({ data }) {
+  const typedText = useTypingEffect(data.phrases);
+  const { instagram, astha } = data;
 
   return (
     <>
@@ -72,7 +71,7 @@ export default function StudioHome() {
                 {typedText}
               </span>
               <span aria-hidden="true" className="h-6 w-0.5 animate-pulse bg-studio-accent" />
-              <span className="sr-only">{studioHome.phrases.join(', ')}</span>
+              <span className="sr-only">{data.phrases.join(', ')}</span>
             </div>
 
             <p className="mt-4 max-w-xl leading-relaxed text-studio-muted">

@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
-import { isStudioAuthed } from './auth';
+import { loadStudio } from './studioApi';
 import StudioHome from './StudioHome';
 import StudioBuild from './StudioBuild';
 import StudioPython from './StudioPython';
@@ -27,7 +28,24 @@ const navClass = ({ isActive }) =>
   }`;
 
 export default function StudioApp() {
-  if (!isStudioAuthed()) return <Navigate to="/" replace />;
+  const [studio, setStudio] = useState(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    // Auth lives in an HttpOnly cookie the server checks; this only asks it once.
+    loadStudio().then((data) => {
+      if (!alive) return;
+      setStudio(data.ok ? data : null);
+      setChecked(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  if (!checked) return <div className="studio-mode min-h-screen bg-studio-bg" />;
+  if (!studio) return <Navigate to="/" replace />;
 
   return (
     <div className="studio-mode min-h-screen bg-studio-bg text-studio-text flex flex-col">
@@ -70,9 +88,9 @@ export default function StudioApp() {
 
       <main className="relative z-10 flex-1">
         <Routes>
-          <Route index element={<StudioHome />} />
-          <Route path="build" element={<StudioBuild />} />
-          <Route path="python" element={<StudioPython />} />
+          <Route index element={<StudioHome data={studio.studioHome} />} />
+          <Route path="build" element={<StudioBuild topics={studio.buildTopics} />} />
+          <Route path="python" element={<StudioPython programs={studio.pythonPrograms} />} />
           <Route path="qs" element={<StudioQs />} />
           <Route path="*" element={<Navigate to="/studio" replace />} />
         </Routes>

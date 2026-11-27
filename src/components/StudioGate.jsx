@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { setStudioAuthed } from '../studio/auth';
 
 const LOCK_KEY = 'studio-gate';
 const WINDOW_MS = 10 * 60 * 1000;
@@ -54,7 +53,7 @@ export default function StudioGate() {
   const submit = async (pin) => {
     let ok;
     try {
-      const res = await fetch('/api/studio_auth', {
+      const res = await fetch('/api/studio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: pin }),
@@ -65,7 +64,6 @@ export default function StudioGate() {
     }
 
     if (ok) {
-      setStudioAuthed();
       navigate('/studio');
       return;
     }
