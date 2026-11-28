@@ -1,5 +1,5 @@
-# Studio gate + content API. The passcode, the session and all studio text live
-# here only — nothing in the React bundle reveals them.
+# Studio gate + content API. The passcode, the session token and all studio text
+# live here only — nothing in the React bundle reveals them.
 import hashlib
 import hmac
 import os
@@ -55,8 +55,9 @@ def _client_ip(request: Request) -> str:
     return forwarded.split(",")[0].strip() or (request.client.host if request.client else "?")
 
 
-def _is_https(request: Request) -> bool:
-    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+def _bearer(request: Request) -> str | None:
+    header = request.headers.get("authorization", "")
+    return header[7:] if header.startswith("Bearer ") else None
 
 
 @router.post("/api/studio")
@@ -76,21 +77,16 @@ def studio_login(body: PasscodeRequest, request: Request, response: Response):
         raise HTTPException(401, "Wrong passcode")
 
     _failures.pop(ip, None)
-    response.set_cookie(
-        COOKIE,
-        _token(),
-        max_age=SESSION_SECONDS,
-        httponly=True,
-        samesite="strict",
-        secure=_is_https(request),
-        path="/",
-    )
-    return {"ok": True}
+    # The token goes back in the response body; the app keeps it in memory only,
+    # so every visit starts with the passcode again. Also drops any cookie issued
+    # by the older cookie-based version.
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True, "token": _token()}
 
 
 @router.get("/api/studio")
 def studio_content(request: Request, response: Response):
-    if not _valid(request.cookies.get(COOKIE)):
+    if not _valid(_bearer(request)):
         raise HTTPException(401, "Not authenticated")
     # Private content must never sit in a shared or browser cache.
     response.headers["Cache-Control"] = "no-store"

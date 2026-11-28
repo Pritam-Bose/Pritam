@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { setStudioToken } from '../studio/studioApi';
 
 const LOCK_KEY = 'studio-gate';
 const WINDOW_MS = 10 * 60 * 1000;
@@ -51,19 +52,21 @@ export default function StudioGate() {
   };
 
   const submit = async (pin) => {
-    let ok;
+    let data;
     try {
       const res = await fetch('/api/studio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: pin }),
       });
-      ok = res.ok && (await res.json()).ok === true;
+      data = await res.json();
+      if (!res.ok || data.ok !== true) data = null;
     } catch {
-      ok = false;
+      data = null;
     }
 
-    if (ok) {
+    if (data) {
+      setStudioToken(data.token);
       navigate('/studio');
       return;
     }

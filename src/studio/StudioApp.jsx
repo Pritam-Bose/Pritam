@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
-import { loadStudio } from './studioApi';
+import { clearStudio, loadStudio } from './studioApi';
 import StudioHome from './StudioHome';
 import StudioBuild from './StudioBuild';
 import StudioPython from './StudioPython';
@@ -30,10 +30,12 @@ const navClass = ({ isActive }) =>
 export default function StudioApp() {
   const [studio, setStudio] = useState(null);
   const [checked, setChecked] = useState(false);
+  const leaveTimer = useRef();
 
   useEffect(() => {
+    clearTimeout(leaveTimer.current);
     let alive = true;
-    // Auth lives in an HttpOnly cookie the server checks; this only asks it once.
+    // The passcode token lives in memory; the server checks it on this one request.
     loadStudio().then((data) => {
       if (!alive) return;
       setStudio(data.ok ? data : null);
@@ -41,6 +43,8 @@ export default function StudioApp() {
     });
     return () => {
       alive = false;
+      // Deferred so StrictMode's instant remount doesn't wipe a fresh login.
+      leaveTimer.current = setTimeout(clearStudio, 0);
     };
   }, []);
 
